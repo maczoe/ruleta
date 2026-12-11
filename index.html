@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleta Regalona · Bitsis</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🎄</span>
+    <div class="brand-text">
+      <h1>Ruleta Regalona</h1>
+      <p>Convivencia Navideña · Bitsis</p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab is-active" role="tab" data-tab="juego">Juego</button>
+    <button class="tab" role="tab" data-tab="premios">Premios</button>
+    <button class="tab" role="tab" data-tab="participantes">Participantes</button>
+    <button class="tab" role="tab" data-tab="historial">Historial</button>
+  </nav>
+
+  <div class="stats" aria-live="polite">
+    <div class="stat"><span id="statPrizes">0</span><small>premios</small></div>
+    <div class="stat"><span id="statChips">0</span><small>fichas</small></div>
+    <div class="stat"><span id="statPlayers">0</span><small>jugadores</small></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ JUEGO ============ -->
+  <section id="view-juego" class="view is-active" role="tabpanel" aria-label="Juego">
+    <ol class="steps" id="steps">
+      <li data-step="1"><b>1</b> Categoría</li>
+      <li data-step="2"><b>2</b> Apuestas</li>
+      <li data-step="3"><b>3</b> Ganador</li>
+      <li data-step="4"><b>4</b> Premio</li>
+    </ol>
+
+    <div class="gameover-banner" id="gameOver" hidden></div>
+
+    <div class="stage">
+      <div class="wheel-area">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel" class="wheel-canvas" width="820" height="820" aria-label="Ruleta"></canvas>
+          <div class="wheel-hub" aria-hidden="true"><span id="wheelHub">🎁</span></div>
+        </div>
+        <p class="wheel-caption" id="wheelCaption">Todo listo para el primer giro</p>
+        <button id="actionBtn" class="btn btn-primary btn-lg" type="button">Girar categoría</button>
+        <button id="clearBetsBtn" class="btn btn-ghost btn-sm" type="button" hidden>Limpiar apuestas</button>
+      </div>
+
+      <aside class="panel" id="panel">
+        <div id="betPanel"></div>
+        <div id="resultPanel" hidden></div>
+        <div class="chips-tools">
+          <button class="btn btn-ghost btn-sm" id="chipsToolsToggle" type="button">＋ Dar fichas a media partida</button>
+          <div id="chipsTools" class="chips-tools-body" hidden>
+            <select id="chipsToolsPlayer" aria-label="Jugador"></select>
+            <input type="number" id="chipsToolsAmount" value="5" min="1" max="99" aria-label="Cantidad de fichas">
+            <button class="btn btn-primary btn-sm" id="chipsToolsGive" type="button">Dar</button>
+            <button class="btn btn-ghost btn-sm" id="chipsToolsAll" type="button">A todos</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ PREMIOS ============ -->
+  <section id="view-premios" class="view" role="tabpanel" aria-label="Premios" hidden>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Base de premios (CSV)</h2>
+        <p class="muted">
+          Columnas: <code>codigo, nombre, imagen, categoria</code>.
+          Categorías válidas: <code>Galleta</code>, <code>Chocolate</code>, <code>Vale</code>,
+          <code>Bebida Alcohólica</code>, <code>Tecnología</code>. En <code>imagen</code> va una URL,
+          una ruta o un emoji. <code>Premio Sorpresa</code> no se carga acá: es el comodín de la primera
+          ruleta y sortea cualquier premio disponible.
+        </p>
+        <label class="file-drop" for="csvFile">
+          <input type="file" id="csvFile" accept=".csv,.txt,text/csv">
+          <span>Elegir archivo CSV…</span>
+        </label>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="csvReplace" checked> Reemplazar los premios actuales</label>
+          <button class="btn btn-ghost btn-sm" id="csvTemplate" type="button">Descargar plantilla</button>
+        </div>
+        <div id="csvReport" class="report" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Estado del pool</h2>
+        <div id="prizeSummary" class="summary"></div>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="resetPrizes" type="button">Reiniciar premios (volver a disponibles)</button>
+          <button class="btn btn-danger btn-sm" id="clearPrizes" type="button">Vaciar premios</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Premios cargados (<span id="prizeCount">0</span>)</h2>
+      <div class="table-scroll">
+        <table class="table" id="prizesTable">
+          <thead>
+            <tr><th>Código</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="prizesEmpty">Todavía no cargaste premios. Subí un CSV para empezar.</p>
+    </div>
+  </section>
+
+  <!-- ============ PARTICIPANTES ============ -->
+  <section id="view-participantes" class="view" role="tabpanel" aria-label="Participantes" hidden>
+    <div class="grid-2">
+      <form class="card" id="participantForm" novalidate>
+        <h2 id="participantFormTitle">Agregar participante</h2>
+        <input type="hidden" id="participantId">
+        <label class="field">Nombre
+          <input type="text" id="participantName" placeholder="Ej: Ana Pérez" autocomplete="off" required>
+        </label>
+        <label class="file-drop" for="participantPhoto">
+          <input type="file" id="participantPhoto" accept="image/*">
+          <span>Subir foto…</span>
+        </label>
+        <div class="photo-preview" id="photoPreview"><span class="avatar-empty">Sin foto</span></div>
+        <label class="field">Fichas iniciales <span class="muted">(cada ficha vale $1)</span>
+          <input type="number" id="participantChips" value="10" min="0" max="999" step="1">
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" type="submit">Guardar jugador</button>
+          <button class="btn btn-ghost" type="button" id="participantCancel" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Jugadores (<span id="participantCount">0</span>)</h2>
+        <div class="row wrap">
+          <button class="btn btn-ghost btn-sm" id="giveChipsAll" type="button">Dar 1 ficha a todos</button>
+          <button class="btn btn-ghost btn-sm" id="resetChips" type="button">Volver a fichas iniciales</button>
+          <button class="btn btn-danger btn-sm" id="clearParticipants" type="button">Vaciar jugadores</button>
+        </div>
+        <div class="player-list" id="participantsList"></div>
+        <p class="empty" id="participantsEmpty">Sin jugadores. Agregá nombres y fotos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORIAL ============ -->
+  <section id="view-historial" class="view" role="tabpanel" aria-label="Historial" hidden>
+    <div class="card">
+      <div class="row between">
+        <h2>Premios entregados (<span id="historyCount">0</span>)</h2>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="exportHistory" type="button">Exportar CSV</button>
+          <button class="btn btn-ghost btn-sm" id="exportBackup" type="button">Descargar respaldo</button>
+          <label class="btn btn-ghost btn-sm" for="importBackup">Restaurar respaldo
+            <input type="file" id="importBackup" accept="application/json,.json" hidden>
+          </label>
+          <button class="btn btn-danger btn-sm" id="resetGame" type="button">Reiniciar partida</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="table" id="historyTable">
+          <thead>
+            <tr><th>#</th><th>Hora</th><th>Categoría</th><th>Premio</th><th>Ganador</th><th>Fichas (ganador / ronda)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="historyEmpty">Todavía no se entregó ningún premio.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" class="confetti" hidden></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+codigo,nombre,imagen,categoria
+1001,Galleta de jengibre artesanal,🍪,Galleta
+1002,Caja de alfajores navideños,🍪,Galleta
+1003,Pan dulce con frutos secos,🍞,Galleta
+1004,Brownie navideño,🍪,Galleta
+2001,Chocolate amargo 70% cacao,🍫,Chocolate
+2002,Tableta de chocolate con avellanas,🍫,Chocolate
+2003,Bombones rellenos surtidos,🍬,Chocolate
+2004,Chocolate caliente premium,☕,Chocolate
+3001,Vale de $20.000 en restaurantes,🎟️,Vale
+3002,Vale de día libre,🎟️,Vale
+3003,Vale de $10.000 en cafetería,🎟️,Vale
+4001,Vino reserva malbec,🍷,Bebida Alcohólica
+4002,Espumante brut nature,🥂,Bebida Alcohólica
+4003,Cerveza artesanal pack x6,🍺,Bebida Alcohólica
+5001,Auriculares inalámbricos,🎧,Tecnología
+5002,Parlante bluetooth portátil,🔊,Tecnología
+5003,Teclado mecánico compacto,⌨️,Tecnología
+5004,Power bank 20.000 mAh,🔋,Tecnología
